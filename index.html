@@ -120,6 +120,13 @@
       }
 
 
+      // Workaround for Safari WebAssembly JSPI SuspendError in synchronous DOM touch callbacks:
+      // force Emscripten's built-in JSPI_emulated no-op wrappers instead of native WebAssembly.Suspending.
+      if (typeof WebAssembly !== "undefined" && WebAssembly.promising) {
+        try { delete WebAssembly.promising; } catch (e) {}
+        try { WebAssembly.promising = undefined; } catch (e) {}
+      }
+
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
